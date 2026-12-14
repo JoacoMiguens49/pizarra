@@ -15,7 +15,19 @@
     background: #fff; border: 1px solid #e3e6ea; border-radius: 12px;
     box-shadow: 0 4px 16px rgba(0,0,0,.08); z-index: 10; flex-wrap: wrap; justify-content: center;
     max-width: calc(100vw - 20px);
+    transition: transform .2s ease;
   }
+  #toolbar.hidden { transform: translate(-50%, calc(-100% - 12px)); box-shadow: none; }
+  #toolbar #menuToggle {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 18px; margin-top: 1px; border: 1px solid #e3e6ea; border-top: 0;
+    border-radius: 0 0 10px 10px; background: #fff; color: #888;
+    box-shadow: 0 4px 10px rgba(0,0,0,.06);
+  }
+  #toolbar #menuToggle:hover { background: #f1f3f5; color: #333; }
+  #toolbar #menuToggle svg { width: 14px; height: 14px; transition: transform .2s ease; }
+  #toolbar.hidden #menuToggle { margin-top: 12px; }
+  #toolbar.hidden #menuToggle svg { transform: rotate(180deg); }
   .sep { width: 1px; height: 24px; background: #e3e6ea; margin: 0 4px; }
   #toolbar button {
     position: relative; width: 34px; height: 34px; border: 0; border-radius: 8px;
@@ -85,6 +97,7 @@
   <button class="txt" id="pngBtn" title="Exportar PNG (Ctrl+Shift+S)">PNG</button>
   <button class="txt" id="copyImgBtn" title="Copiar como imagen (Ctrl+Shift+C)">Copiar img</button>
   <button class="txt" id="helpBtn" title="Atajos (?)">?</button>
+  <button id="menuToggle" title="Ocultar / mostrar menú (H)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
 </div>
 
 <div id="zoom">
@@ -109,6 +122,7 @@
       <tr><td><kbd>1</kbd>…<kbd>7</kbd></td><td>Colores</td></tr>
       <tr><td><kbd>[</kbd> <kbd>]</kbd> · <kbd>Alt</kbd> + <kbd>Rueda</kbd></td><td>Grosor del pincel / borrador</td></tr>
       <tr><td><kbd>G</kbd> · <kbd>F</kbd></td><td>Cuadrícula · Encuadrar todo</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Ocultar / mostrar el menú</td></tr>
       <tr><td><kbd>Supr</kbd></td><td>Borrar selección</td></tr>
       <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Deshacer / Rehacer</td></tr>
       <tr><td><kbd>Ctrl+C</kbd> <kbd>Ctrl+V</kbd> <kbd>Ctrl+D</kbd></td><td>Copiar · Pegar (también imágenes) · Duplicar</td></tr>
@@ -637,6 +651,12 @@ document.getElementById('zoomIn').onclick = () => zoomAt(W / 2, H / 2, 1.2);
 document.getElementById('zoomOut').onclick = () => zoomAt(W / 2, H / 2, 1 / 1.2);
 document.getElementById('zoomLbl').onclick = () => zoomAt(W / 2, H / 2, 1 / view.s);
 document.getElementById('fitBtn').onclick = fitAll;
+document.getElementById('menuToggle').onclick = toggleMenu;
+function toggleMenu(force) {
+  const hide = toolbar.classList.toggle('hidden', typeof force === 'boolean' ? force : undefined);
+  try { localStorage.setItem('pizarra-menu-hidden', hide ? '1' : '0'); } catch (e) {}
+}
+try { if (localStorage.getItem('pizarra-menu-hidden') === '1') toolbar.classList.add('hidden'); } catch (e) {}
 const help = document.getElementById('help');
 help.onclick = e => { if (e.target === help) help.classList.remove('show'); };
 
@@ -696,6 +716,7 @@ window.addEventListener('keydown', e => {
   if (k >= '1' && k <= '7') { setColor(COLORS[+k - 1]); return; }
   if (k === 'g') toggleGrid();
   else if (k === 'f') fitAll();
+  else if (k === 'h') toggleMenu();
   else if (k === '[') setSize(size - (size > 10 ? 2 : 1));
   else if (k === ']') setSize(size + (size >= 10 ? 2 : 1));
   else if (k === '?' || e.key === 'F1') { e.preventDefault(); help.classList.toggle('show'); }

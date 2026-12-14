@@ -37,6 +37,7 @@ Podés crear un acceso directo en el Escritorio con ese comando como destino.
 | Borrar trazos enteros | `Shift` + borrador |
 | Colores | `1` … `7` |
 | Cuadrícula · Encuadrar todo | `G` · `F` |
+| Ocultar / mostrar el menú | `H` (o la flechita debajo del menú) |
 | Borrar selección | `Supr` |
 | Deshacer / Rehacer | `Ctrl+Z` / `Ctrl+Y` |
 | Copiar · Pegar · Duplicar | `Ctrl+C` · `Ctrl+V` · `Ctrl+D` |
