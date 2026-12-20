@@ -73,10 +73,13 @@
 
 <div id="toolbar">
   <button data-tool="select" title="Seleccionar (V)"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.5 1.5L9 19z"/></svg><span class="k">V</span></button>
+  <button data-tool="lasso" title="Lazo: seleccionar dibujando un contorno (L · Shift+L cambia a varita)"><svg viewBox="0 0 24 24"><path d="M8 16.5C4.5 15 3 12.5 4.5 9.5 6.5 5.5 14 4 18 6.5s2 8-3 9.5c-2.5.8-5 .8-7 .5"/><path d="M8 16.5c-1.5 1-1.5 3 .5 4"/></svg><span class="k">L</span></button>
+  <button data-tool="wand" title="Varita mágica: selecciona el área del mismo color (Shift+L)"><svg viewBox="0 0 24 24"><path d="M4 20L14 10"/><path d="M15 3v3M15 12v3M18 9h3M9 9h3M17.5 6.5l1.5-1.5M12.5 6.5L11 5M17.5 11.5l1.5 1.5"/></svg><span class="k">⇧L</span></button>
+  <button data-tool="eyedropper" title="Cuentagotas: tomar un color (K)"><svg viewBox="0 0 24 24"><path d="M14 5l1.5-1.5a2.1 2.1 0 013 3L17 8"/><path d="M12 7l5 5"/><path d="M15 10l-8 8H5v-2l8-8"/></svg><span class="k">K</span></button>
   <button data-tool="pen" title="Pincel (P / B)"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span class="k">P</span></button>
   <button data-tool="eraser" title="Borrador (E)"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l9-9 6 6-7 7H8z"/><path d="M9 10l6 6"/></svg><span class="k">E</span></button>
   <div class="sep"></div>
-  <button data-tool="line" title="Línea (L)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg><span class="k">L</span></button>
+  <button data-tool="line" title="Línea (I)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg><span class="k">I</span></button>
   <button data-tool="arrow" title="Flecha (A)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg><span class="k">A</span></button>
   <button data-tool="rect" title="Rectángulo (R)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg><span class="k">R</span></button>
   <button data-tool="ellipse" title="Elipse / círculo (O)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg><span class="k">O</span></button>
@@ -117,7 +120,9 @@
       <tr><td><kbd>Clic der.</kbd> arrastrar</td><td>Moverse por la pizarra</td></tr>
       <tr><td><kbd>Rueda</kbd></td><td>Zoom</td></tr>
       <tr><td><kbd>V</kbd> <kbd>P</kbd>/<kbd>B</kbd> <kbd>E</kbd></td><td>Seleccionar · Pincel · Borrador</td></tr>
-      <tr><td><kbd>L</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>T</kbd></td><td>Línea · Flecha · Rectángulo · Elipse · Texto</td></tr>
+      <tr><td><kbd>I</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>T</kbd></td><td>Línea · Flecha · Rectángulo · Elipse · Texto</td></tr>
+      <tr><td><kbd>L</kbd> · <kbd>Shift+L</kbd></td><td>Lazo · cambiar entre lazo y varita mágica (selecciona por color)</td></tr>
+      <tr><td><kbd>K</kbd></td><td>Cuentagotas (clic para tomar el color)</td></tr>
       <tr><td><kbd>Shift</kbd> + forma</td><td>Cuadrado / círculo / ángulos de 45°</td></tr>
       <tr><td><kbd>1</kbd>…<kbd>7</kbd></td><td>Colores</td></tr>
       <tr><td><kbd>[</kbd> <kbd>]</kbd> · <kbd>Alt</kbd> + <kbd>Rueda</kbd></td><td>Grosor del pincel / borrador</td></tr>
@@ -125,14 +130,14 @@
       <tr><td><kbd>H</kbd></td><td>Ocultar / mostrar el menú</td></tr>
       <tr><td><kbd>Supr</kbd></td><td>Borrar selección</td></tr>
       <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Deshacer / Rehacer</td></tr>
-      <tr><td><kbd>Ctrl+C</kbd> <kbd>Ctrl+V</kbd> <kbd>Ctrl+D</kbd></td><td>Copiar · Pegar (también imágenes) · Duplicar</td></tr>
+      <tr><td><kbd>Ctrl+C</kbd> <kbd>Ctrl+V</kbd> <kbd>Ctrl+J</kbd>/<kbd>D</kbd></td><td>Copiar · Pegar (también imágenes) · Duplicar selección</td></tr>
       <tr><td><kbd>Ctrl+A</kbd></td><td>Seleccionar todo</td></tr>
       <tr><td><kbd>Ctrl+S</kbd> / <kbd>Ctrl+O</kbd></td><td>Guardar / Abrir archivo .pizarra</td></tr>
       <tr><td><kbd>Ctrl+Shift+S</kbd> / <kbd>Ctrl+Shift+C</kbd></td><td>Exportar PNG / Copiar como imagen</td></tr>
       <tr><td>Doble clic</td><td>Editar texto (o crear uno nuevo)</td></tr>
       <tr><td><kbd>Esc</kbd> / <kbd>Ctrl+Enter</kbd></td><td>Terminar de escribir</td></tr>
     </table>
-    <p style="color:#777;font-size:12px;margin:12px 0 0">El borrador borra por pedacitos (el grosor cambia su tamaño); con Shift apretado borra trazos enteros. Todo se guarda solo en esta compu; usá "Guardar" para tener archivos aparte.</p>
+    <p style="color:#777;font-size:12px;margin:12px 0 0">El borrador borra por pedacitos, también textos e imágenes (el grosor cambia su tamaño); con Shift apretado borra trazos enteros. Con el lazo o la varita, arrastrá dentro de la zona para moverla, o usá <kbd>Supr</kbd>, <kbd>Ctrl+J</kbd>, <kbd>Ctrl+C</kbd> o un color: corta justo ese pedazo, aunque parta un trazo o una foto. Todo se guarda solo en esta compu; usá "Guardar" para tener archivos aparte.</p>
   </div>
 </div>
 
@@ -266,7 +271,66 @@ function getImg(it) {
   if (!img) { img = new Image(); img.onload = draw; img.src = it.src; imgCache.set(it.id, img); }
   return img;
 }
+// Text & images erased in parts: marks [x, y, r] stored relative to the item (in "unit" lengths),
+// so they follow it when moved or scaled. Rendered through a cached offscreen canvas.
+const eraseUnit = it => it.type === 'text' ? it.fs : it.w;
+const erasedCache = new Map();
+// marks are circles [x, y, r] (eraser) or masks { m: pngDataURL, x, y, w, h } (pixels lifted by lasso / wand)
+const maskCache = new Map();
+function maskImg(src) {
+  let m = maskCache.get(src);
+  if (!m) { m = new Image(); m.onload = draw; m.src = src; maskCache.set(src, m); }
+  return m;
+}
+const imgReady = im => im instanceof HTMLCanvasElement || (im.complete && im.naturalWidth > 0);
+function drawErased(c, it) {
+  if (it.type === 'image' && !imgReady(getImg(it))) return;
+  const m = c.getTransform(), k0 = Math.hypot(m.a, m.b) || 1;
+  const pad = it.type === 'text' ? it.fs * 0.3 : 0, bw = it.w + pad * 2, bh = it.h + pad * 2;
+  const k = Math.min(Math.pow(2, Math.ceil(Math.log2(k0) * 2) / 2), 4096 / Math.max(bw, bh, 1));
+  const er = it.erase, L = er[er.length - 1];
+  const masksReady = er.filter(mk => !Array.isArray(mk) && imgReady(maskImg(mk.m))).length;
+  const key = [k, it.w, it.h, it.fs, it.color, it.text, er.length, masksReady,
+    Array.isArray(L) ? L.join() : L.x + ',' + L.y + ',' + L.m.length].join('|');
+  let e = erasedCache.get(it.id);
+  if (!e || e.key !== key) {
+    const cvs = (e && e.cvs) || document.createElement('canvas');
+    cvs.width = Math.max(1, Math.ceil(bw * k)); cvs.height = Math.max(1, Math.ceil(bh * k));
+    const x = cvs.getContext('2d');
+    x.setTransform(k, 0, 0, k, (pad - it.x) * k, (pad - it.y) * k);
+    drawItem(x, { ...it, erase: null });
+    x.globalCompositeOperation = 'destination-out';
+    const u = eraseUnit(it);
+    x.beginPath();
+    for (const mk of er) {
+      if (!Array.isArray(mk)) continue;
+      const [mx, my, mr] = mk, cx = it.x + mx * u, cy = it.y + my * u;
+      x.moveTo(cx + mr * u, cy); x.arc(cx, cy, mr * u, 0, Math.PI * 2);
+    }
+    x.fill();
+    for (const mk of er) {
+      if (Array.isArray(mk)) continue;
+      const im = maskImg(mk.m);
+      if (imgReady(im)) x.drawImage(im, it.x + mk.x * u, it.y + mk.y * u, mk.w * u, mk.h * u);
+    }
+    e = { key, cvs }; erasedCache.set(it.id, e);
+  }
+  c.drawImage(e.cvs, it.x - pad, it.y - pad, bw, bh);
+}
+function isBlank(it) { // true when the eraser removed every visible pixel
+  if (it.type === 'image' && !imgReady(getImg(it))) return false;
+  const pad = it.type === 'text' ? it.fs * 0.3 : 0, k = 200 / Math.max(it.w + pad * 2, it.h + pad * 2, 1);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil((it.w + pad * 2) * k)); c.height = Math.max(1, Math.ceil((it.h + pad * 2) * k));
+  const x = c.getContext('2d');
+  x.setTransform(k, 0, 0, k, (pad - it.x) * k, (pad - it.y) * k);
+  drawItem(x, it);
+  const d = x.getImageData(0, 0, c.width, c.height).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 20) return false;
+  return true;
+}
 function drawItem(c, it) {
+  if (it.erase && it.erase.length && (it.type === 'text' || it.type === 'image')) return drawErased(c, it);
   c.strokeStyle = c.fillStyle = it.color; c.lineWidth = it.size; c.lineCap = 'round'; c.lineJoin = 'round';
   switch (it.type) {
     case 'stroke': {
@@ -294,7 +358,7 @@ function drawItem(c, it) {
       c.font = `${it.fs}px ${FONT}`; c.textBaseline = 'top';
       it.text.split('\n').forEach((l, i) => c.fillText(l, it.x, it.y + i * it.fs * LH + it.fs * 0.1));
       break;
-    case 'image': { const img = getImg(it); if (img.complete && img.naturalWidth) c.drawImage(img, it.x, it.y, it.w, it.h); break; }
+    case 'image': { const img = getImg(it); if (imgReady(img)) c.drawImage(img, it.x, it.y, it.w, it.h); break; }
   }
 }
 function drawGrid() {
@@ -337,6 +401,21 @@ function render() {
     ctx.fillRect(B.x + B.w + m - hs / 2, B.y + B.h + m - hs / 2, hs, hs);
     ctx.strokeRect(B.x + B.w + m - hs / 2, B.y + B.h + m - hs / 2, hs, hs);
   }
+  if (pixelSel) {
+    ctx.save(); ctx.globalAlpha = 0.22; pixelSel.fill(ctx); ctx.restore();
+    if (pixelSel.kind === 'poly') {
+      const q = pixelSel.pts;
+      ctx.lineWidth = 1.5 * px; ctx.strokeStyle = '#4c8bf5'; ctx.setLineDash([5 * px, 4 * px]);
+      ctx.beginPath(); ctx.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) ctx.lineTo(q[i], q[i + 1]); ctx.closePath(); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  if (action && action.type === 'lasso') {
+    const q = action.pts;
+    ctx.lineWidth = 1.5 * px; ctx.strokeStyle = '#4c8bf5'; ctx.setLineDash([5 * px, 4 * px]);
+    ctx.beginPath(); ctx.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) ctx.lineTo(q[i], q[i + 1]); ctx.stroke();
+    ctx.setLineDash([]);
+  }
   if (action && action.type === 'marquee') {
     const { x0, y0, x1, y1 } = action;
     ctx.fillStyle = 'rgba(76,139,245,.08)'; ctx.strokeStyle = '#4c8bf5'; ctx.lineWidth = px;
@@ -347,6 +426,8 @@ function render() {
   if (tool === 'eraser' && mouse.in && !(action && action.type === 'pan')) {
     ctx.beginPath(); ctx.arc(mouse.x, mouse.y, eraserR(), 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0,0,0,.04)'; ctx.fill(); ctx.strokeStyle = '#888'; ctx.lineWidth = 1; ctx.stroke();
+  } else if (tool === 'eyedropper' && mouse.in && !action) {
+    drawEyedropper();
   } else if (mouse.in && performance.now() < sizePreviewUntil) { // brush size preview after Alt+wheel
     ctx.beginPath(); ctx.arc(mouse.x, mouse.y, Math.max(size * view.s / 2, 1), 0, Math.PI * 2);
     ctx.fillStyle = color; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
@@ -362,8 +443,8 @@ window.addEventListener('keydown', e => { if (e.key === 'Alt') e.preventDefault(
 // ---------- history & storage ----------
 function pushUndo(str) { undoStack.push(str); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
 function snapshot() { pushUndo(JSON.stringify(items)); }
-function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(items)); items = JSON.parse(undoStack.pop()); selected.clear(); saveLocal(); draw(); }
-function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(items)); items = JSON.parse(redoStack.pop()); selected.clear(); saveLocal(); draw(); }
+function undo() { pixelSel = null; if (!undoStack.length) return; redoStack.push(JSON.stringify(items)); items = JSON.parse(undoStack.pop()); selected.clear(); saveLocal(); draw(); }
+function redo() { pixelSel = null; if (!redoStack.length) return; undoStack.push(JSON.stringify(items)); items = JSON.parse(redoStack.pop()); selected.clear(); saveLocal(); draw(); }
 
 let saveT = 0;
 function saveLocal() {
@@ -401,6 +482,21 @@ cv.addEventListener('pointerdown', e => {
       const t = topHit(p, it => it.type === 'text');
       startEdit(t, p); break;
     }
+    case 'lasso': case 'wand': {
+      const h = topHit(p);
+      if (pixelSel && pixelSel.inside(p.x, p.y)) { // drag the selected pixels
+        const before = JSON.stringify(items); liftPixels();
+        action = { type: 'move', before, last: p, moved: false, lifted: true };
+      } else if (!pixelSel && h && selected.has(h.id)) {
+        action = { type: 'move', before: JSON.stringify(items), last: p, moved: false };
+      } else {
+        pixelSel = null; selected.clear();
+        if (tool === 'lasso') action = { type: 'lasso', pts: [p.x, p.y] };
+        else runWand(e.clientX, e.clientY);
+      }
+      break;
+    }
+    case 'eyedropper': pickColor(p); break;
     case 'select': {
       const sel = selItems();
       if (sel.length) {
@@ -428,7 +524,12 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true;
   const p = toWorld(e.clientX, e.clientY);
-  if (!action) { hoverCursor(p); if (tool === 'eraser') draw(); return; }
+  if (!action) {
+    hoverCursor(p);
+    if (tool === 'eyedropper') hoverColor = sampleColor(p);
+    if (tool === 'eraser' || tool === 'eyedropper') draw();
+    return;
+  }
   switch (action.type) {
     case 'pan':
       view.x = action.vx + e.clientX - action.sx; view.y = action.vy + e.clientY - action.sy; break;
@@ -466,6 +567,11 @@ cv.addEventListener('pointermove', e => {
       action.last = p; break;
     }
     case 'marquee': action.x1 = p.x; action.y1 = p.y; break;
+    case 'lasso': {
+      const pts = action.pts;
+      if (Math.hypot(p.x - pts[pts.length - 2], p.y - pts[pts.length - 1]) > 2 / view.s) pts.push(p.x, p.y);
+      break;
+    }
     case 'scale': {
       const B = action.B;
       const s = Math.max(0.05, ((p.x - B.x) + (p.y - B.y)) / Math.max(B.w + B.h, 1));
@@ -485,8 +591,15 @@ function endAction() {
       if (c.type !== 'stroke' && Math.abs(c.x2 - c.x1) < 1 && Math.abs(c.y2 - c.y1) < 1) break;
       snapshot(); items.push(c); break;
     }
-    case 'erase': if (a.changed) pushUndo(a.before); break;
-    case 'move': if (a.moved) pushUndo(a.before); break;
+    case 'erase':
+      if (a.touched) items = items.filter(it => !(a.touched.has(it.id) && isBlank(it)));
+      if (a.changed) pushUndo(a.before);
+      break;
+    case 'move': if (a.moved || a.lifted) pushUndo(a.before); break;
+    case 'lasso': {
+      if (a.pts.length >= 6) { const R = polyRegion(a.pts); if (R.box.w * view.s > 3 || R.box.h * view.s > 3) pixelSel = R; }
+      break;
+    }
     case 'scale': pushUndo(a.before); break;
     case 'marquee': {
       const x0 = Math.min(a.x0, a.x1), x1 = Math.max(a.x0, a.x1), y0 = Math.min(a.y0, a.y1), y1 = Math.max(a.y0, a.y1);
@@ -518,13 +631,22 @@ cv.addEventListener('wheel', e => {
   zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)));
 }, { passive: false });
 
-// Eraser: cuts strokes/shapes into pieces. Hold Shift to erase whole objects. Text & images go whole.
+// Eraser: cuts strokes/shapes into pieces and rubs out parts of text & images. Hold Shift to erase whole objects.
 function eraseAt(p, whole) {
   const r = eraserR() / view.s;
   let changed = false;
   const out = [];
   for (const it of items) {
     if (!hit(it, p.x, p.y, r)) { out.push(it); continue; }
+    if (!whole && (it.type === 'text' || it.type === 'image')) {
+      out.push(it);
+      const u = eraseUnit(it), r4 = v => Math.round(v * 1e4) / 1e4;
+      const mark = [r4((p.x - it.x) / u), r4((p.y - it.y) / u), r4(r / u)];
+      const er = it.erase || (it.erase = []), last = er[er.length - 1];
+      if (Array.isArray(last) && Math.hypot(last[0] - mark[0], last[1] - mark[1]) < mark[2] * 0.25 && Math.abs(last[2] - mark[2]) < 1e-3) continue;
+      er.push(mark); changed = true; (action.touched || (action.touched = new Set())).add(it.id);
+      continue;
+    }
     changed = true;
     if (whole || it.type === 'text' || it.type === 'image') continue;
     for (const s of toStrokes(it)) out.push(...cutStroke(s, p, r));
@@ -572,10 +694,187 @@ function cutStroke(it, p, r) {
   return runs.filter(r => r.length >= 4).map(pts => ({ ...it, id: uid(), pts }));
 }
 
+// ---------- pixel selection: lasso & magic wand (Photoshop style) ----------
+// A region is only an outline until it is used (move, delete, duplicate, copy, color, V):
+// then the pixels inside are "lifted": strokes/shapes are cut along the edge, text & images
+// get a mask hole and the inside part becomes a new image.
+let pixelSel = null, lassoMode = 'lasso', prevTool = 'pen', hoverColor = null;
+const WAND_TOL = 40;
+function polyRegion(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
+  return {
+    kind: 'poly', pts, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
+    inside(x, y) {
+      let c = false;
+      for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
+        const xi = pts[i], yi = pts[i + 1], xj = pts[j], yj = pts[j + 1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+      }
+      return c;
+    },
+    fill(c) { c.fillStyle = '#4c8bf5'; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); },
+  };
+}
+function maskRegion(mc, bits, mw, mh, wx, wy, ws) {
+  return {
+    kind: 'mask', box: { x: wx, y: wy, w: mw * ws, h: mh * ws },
+    inside(x, y) { const i = Math.floor((x - wx) / ws), j = Math.floor((y - wy) / ws); return i >= 0 && j >= 0 && i < mw && j < mh && bits[j * mw + i] === 1; },
+    fill(c) { c.drawImage(mc, wx, wy, mw * ws, mh * ws); },
+  };
+}
+function runWand(sx, sy) {
+  const w = Math.max(1, Math.round(W)), h = Math.max(1, Math.round(H));
+  const px = Math.floor(sx), py = Math.floor(sy);
+  if (px < 0 || py < 0 || px >= w || py >= h) return;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+  x.setTransform(view.s, 0, 0, view.s, view.x, view.y);
+  for (const it of items) drawItem(x, it);
+  const d = x.getImageData(0, 0, w, h).data;
+  const s0 = (py * w + px) * 4, r0 = d[s0], g0 = d[s0 + 1], b0 = d[s0 + 2];
+  const bits = new Uint8Array(w * h), stack = new Int32Array(w * h);
+  let sp = 0, x0 = px, x1 = px, y0 = py, y1 = py;
+  const tryPush = n => {
+    if (bits[n]) return; const o = n * 4;
+    if (Math.abs(d[o] - r0) <= WAND_TOL && Math.abs(d[o + 1] - g0) <= WAND_TOL && Math.abs(d[o + 2] - b0) <= WAND_TOL) { bits[n] = 1; stack[sp++] = n; }
+  };
+  bits[py * w + px] = 1; stack[sp++] = py * w + px;
+  while (sp) {
+    const i = stack[--sp], ix = i % w, iy = (i - ix) / w;
+    if (ix < x0) x0 = ix; if (ix > x1) x1 = ix; if (iy < y0) y0 = iy; if (iy > y1) y1 = iy;
+    if (ix > 0) tryPush(i - 1); if (ix < w - 1) tryPush(i + 1);
+    if (iy > 0) tryPush(i - w); if (iy < h - 1) tryPush(i + w);
+  }
+  const mw = x1 - x0 + 1, mh = y1 - y0 + 1, b2 = new Uint8Array(mw * mh);
+  const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
+  const mx = mc.getContext('2d'), id = mx.createImageData(mw, mh);
+  for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
+    if (!bits[(y0 + j) * w + x0 + i]) continue;
+    const n = j * mw + i, o = n * 4; b2[n] = 1;
+    id.data[o] = 76; id.data[o + 1] = 139; id.data[o + 2] = 245; id.data[o + 3] = 255;
+  }
+  mx.putImageData(id, 0, 0);
+  pixelSel = maskRegion(mc, b2, mw, mh, (x0 - view.x) / view.s, (y0 - view.y) / view.s, 1 / view.s);
+}
+function hasInk(c) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 20) return true;
+  return false;
+}
+function splitRuns(it, R, step) { // splits a stroke into the parts inside / outside region R
+  const src = it.pts;
+  if (src.length <= 2) return R.inside(src[0], src[1]) ? { inn: [it], out: [] } : { inn: [], out: [it] };
+  const pts = [src[0], src[1]];
+  for (let i = 2; i < src.length; i += 2) {
+    const ax = src[i - 2], ay = src[i - 1], bx = src[i], by = src[i + 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+    for (let k = 1; k <= n; k++) pts.push(ax + (bx - ax) * k / n, ay + (by - ay) * k / n);
+  }
+  const inn = [], out = [];
+  let run = [], state = null;
+  for (let i = 0; i < pts.length; i += 2) {
+    const s = R.inside(pts[i], pts[i + 1]);
+    if (state !== null && s !== state) { (state ? inn : out).push(run); run = [run[run.length - 2], run[run.length - 1]]; }
+    run.push(pts[i], pts[i + 1]); state = s;
+  }
+  (state ? inn : out).push(run);
+  const mk = list => list.filter(p => p.length >= 4).map(pts => ({ ...it, id: uid(), pts }));
+  return { inn: mk(inn), out: mk(out) };
+}
+function liftRaster(it, R) { // text / image: 'none' | 'all' | new image item with the inside pixels
+  if (it.type === 'image' && !imgReady(getImg(it))) return 'none';
+  const b = bbox(it), pad = it.type === 'text' ? it.fs * 0.3 : 0;
+  const bx = b.x - pad, by = b.y - pad, bw = b.w + pad * 2, bh = b.h + pad * 2;
+  let k = dpr * view.s;
+  if (it.type === 'image') { const im = getImg(it); k = Math.max(k, (im.naturalWidth || im.width) / it.w); } else k = Math.max(k, 2);
+  k = Math.min(k, 3000 / Math.max(bw, bh, 1));
+  const cw = Math.max(1, Math.ceil(bw * k)), ch = Math.max(1, Math.ceil(bh * k));
+  const layer = fn => {
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.setTransform(k, 0, 0, k, -bx * k, -by * k); fn(x); return c;
+  };
+  const inC = layer(x => { drawItem(x, it); x.globalCompositeOperation = 'destination-in'; R.fill(x); });
+  if (!hasInk(inC)) return 'none';
+  const outC = layer(x => { drawItem(x, it); x.globalCompositeOperation = 'destination-out'; R.fill(x); });
+  if (!hasInk(outC)) return 'all';
+  const mC = layer(x => R.fill(x)), u = eraseUnit(it);
+  const mark = { m: mC.toDataURL(), x: (bx - it.x) / u, y: (by - it.y) / u, w: bw / u, h: bh / u };
+  maskCache.set(mark.m, mC);
+  (it.erase || (it.erase = [])).push(mark);
+  const piece = { id: uid(), type: 'image', src: inC.toDataURL(), x: bx, y: by, w: bw, h: bh };
+  imgCache.set(piece.id, inC);
+  return piece;
+}
+// Turns the pixel selection into real (selected) items. Returns the state before, for undo.
+function liftPixels() {
+  if (!pixelSel) return null;
+  const R = pixelSel, B = R.box, pre = JSON.stringify(items), out = [], sel = new Set();
+  pixelSel = null;
+  for (const it of items) {
+    const b = bbox(it);
+    if (b.x > B.x + B.w || b.y > B.y + B.h || b.x + b.w < B.x || b.y + b.h < B.y) { out.push(it); continue; }
+    if (it.type === 'text' || it.type === 'image') {
+      const r = liftRaster(it, R);
+      if (r === 'none') out.push(it);
+      else if (r === 'all') { out.push(it); sel.add(it.id); }
+      else { out.push(it, r); sel.add(r.id); }
+    } else {
+      const parts = toStrokes(it).map(s => splitRuns(s, R, 1 / view.s));
+      const nIn = parts.reduce((n, p) => n + p.inn.length, 0), nOut = parts.reduce((n, p) => n + p.out.length, 0);
+      if (!nIn) out.push(it);
+      else if (!nOut) { out.push(it); sel.add(it.id); }
+      else for (const p of parts) { out.push(...p.out); for (const s of p.inn) { out.push(s); sel.add(s.id); } }
+    }
+  }
+  items = out; selected = sel; saveLocal(); draw();
+  return pre;
+}
+// ---------- eyedropper ----------
+const sctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+function sampleColor(p) {
+  const k = dpr * view.s;
+  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.fillStyle = '#fff'; sctx.fillRect(0, 0, 1, 1);
+  sctx.setTransform(k, 0, 0, k, -p.x * k, -p.y * k);
+  for (const it of items) { const b = bbox(it); if (p.x >= b.x - 1 && p.y >= b.y - 1 && p.x <= b.x + b.w + 1 && p.y <= b.y + b.h + 1) drawItem(sctx, it); }
+  const d = sctx.getImageData(0, 0, 1, 1).data;
+  return '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function pickColor(p) {
+  const c = sampleColor(p);
+  color = c; customColor.value = c; updateUI();
+  toast('Color ' + c.toUpperCase());
+  setTool(prevTool);
+}
+function drawEyedropper() {
+  const { x, y } = mouse, c = hoverColor || '#ffffff';
+  ctx.lineWidth = 10; ctx.strokeStyle = c;
+  ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeStyle = '#888';
+  ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#333';
+  ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5); ctx.stroke();
+  const label = c.toUpperCase();
+  ctx.font = `12px ${FONT}`; ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(label).width, lx = x + 30, ly = y + 30;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#ccc';
+  ctx.beginPath(); ctx.rect(lx, ly - 10, tw + 30, 20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = c; ctx.fillRect(lx + 4, ly - 6, 12, 12); ctx.strokeRect(lx + 4, ly - 6, 12, 12);
+  ctx.fillStyle = '#333'; ctx.fillText(label, lx + 22, ly);
+}
+
 function updateCursor() {
   cv.style.cursor = { select: 'default', eraser: 'none', text: 'text' }[tool] || 'crosshair';
 }
 function hoverCursor(p) {
+  if (tool === 'lasso' || tool === 'wand') {
+    const h = topHit(p);
+    cv.style.cursor = (pixelSel ? pixelSel.inside(p.x, p.y) : h && selected.has(h.id)) ? 'move' : 'crosshair';
+    return;
+  }
   if (tool !== 'select') return;
   const sel = selItems();
   if (sel.length) {
@@ -610,7 +909,7 @@ function commitText() {
     const it = items.find(i => i.id === e.id);
     if (it) {
       if (!txt.trim()) { snapshot(); items = items.filter(i => i !== it); }
-      else if (txt !== it.text || e.color !== it.color) { snapshot(); it.text = txt; it.color = e.color; measure(it); }
+      else if (txt !== it.text || e.color !== it.color) { snapshot(); if (txt !== it.text) delete it.erase; it.text = txt; it.color = e.color; measure(it); }
     }
   } else if (txt.trim()) {
     snapshot();
@@ -641,7 +940,7 @@ sizeEl.addEventListener('input', () => setSize(+sizeEl.value));
 document.getElementById('undoBtn').onclick = undo;
 document.getElementById('redoBtn').onclick = redo;
 document.getElementById('gridBtn').onclick = toggleGrid;
-document.getElementById('clearBtn').onclick = () => { if (!items.length) return; snapshot(); items = []; selected.clear(); saveLocal(); draw(); toast('Pizarra limpia (Ctrl+Z para deshacer)'); };
+document.getElementById('clearBtn').onclick = () => { if (!items.length) return; snapshot(); items = []; selected.clear(); pixelSel = null; saveLocal(); draw(); toast('Pizarra limpia (Ctrl+Z para deshacer)'); };
 document.getElementById('openBtn').onclick = openFile;
 document.getElementById('saveBtn').onclick = () => saveFile();
 document.getElementById('pngBtn').onclick = exportPNG;
@@ -662,13 +961,21 @@ help.onclick = e => { if (e.target === help) help.classList.remove('show'); };
 
 function setTool(t) {
   if (editing) commitText();
-  tool = t; if (t !== 'select') selected.clear();
+  if (t === 'eyedropper' && tool !== 'eyedropper') prevTool = tool;
+  const keepSel = t === 'select' || t === 'lasso' || t === 'wand' || t === 'eyedropper';
+  if (pixelSel && t === 'select') pushUndo(liftPixels());
+  else if (pixelSel && !keepSel) pixelSel = null;
+  if (!keepSel) selected.clear();
+  if (t === 'lasso' || t === 'wand') lassoMode = t;
+  tool = t; hoverColor = null;
   updateUI(); updateCursor(); draw();
 }
+// state for undo before editing the selection (lifting the pixel selection first, if any)
+const preEdit = () => liftPixels() || JSON.stringify(items);
 function setColor(c) {
   color = c;
   if (editing) { editing.color = c; ed.style.color = c; }
-  else if (selected.size) { snapshot(); for (const it of selItems()) it.color = c; saveLocal(); draw(); }
+  else if (selected.size || pixelSel) { pushUndo(preEdit()); for (const it of selItems()) it.color = c; saveLocal(); draw(); }
   updateUI();
 }
 function setSize(n) {
@@ -698,10 +1005,10 @@ window.addEventListener('keydown', e => {
     let handled = true;
     if (k === 'z' && !e.shiftKey) undo();
     else if (k === 'y' || (k === 'z' && e.shiftKey)) redo();
-    else if (k === 'a') { setTool('select'); selected = new Set(items.map(i => i.id)); draw(); }
+    else if (k === 'a') { pixelSel = null; setTool('select'); selected = new Set(items.map(i => i.id)); draw(); }
     else if (k === 's') e.shiftKey ? exportPNG() : saveFile();
     else if (k === 'o') openFile();
-    else if (k === 'd') duplicate();
+    else if (k === 'd' || k === 'j') duplicate();
     else if (k === '0') zoomAt(W / 2, H / 2, 1 / view.s);
     else if (k === '=' || k === '+') zoomAt(W / 2, H / 2, 1.2);
     else if (k === '-') zoomAt(W / 2, H / 2, 1 / 1.2);
@@ -711,7 +1018,9 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (e.altKey) return;
-  const tools = { v: 'select', p: 'pen', b: 'pen', e: 'eraser', l: 'line', a: 'arrow', r: 'rect', o: 'ellipse', c: 'ellipse', t: 'text' };
+  if (k === 'l') { setTool(e.shiftKey ? (lassoMode === 'lasso' ? 'wand' : 'lasso') : lassoMode); return; }
+  if (k === 'k') { setTool(tool === 'eyedropper' ? prevTool : 'eyedropper'); return; }
+  const tools = { v: 'select', p: 'pen', b: 'pen', e: 'eraser', i: 'line', a: 'arrow', r: 'rect', o: 'ellipse', c: 'ellipse', t: 'text' };
   if (tools[k]) { setTool(tools[k]); return; }
   if (k >= '1' && k <= '7') { setColor(COLORS[+k - 1]); return; }
   if (k === 'g') toggleGrid();
@@ -721,33 +1030,38 @@ window.addEventListener('keydown', e => {
   else if (k === ']') setSize(size + (size >= 10 ? 2 : 1));
   else if (k === '?' || e.key === 'F1') { e.preventDefault(); help.classList.toggle('show'); }
   else if (k === 'delete' || k === 'backspace') {
-    if (selected.size) { snapshot(); items = items.filter(i => !selected.has(i.id)); selected.clear(); saveLocal(); draw(); }
+    if (selected.size || pixelSel) { pushUndo(preEdit()); items = items.filter(i => !selected.has(i.id)); selected.clear(); saveLocal(); draw(); }
   } else if (k === 'escape') {
     help.classList.remove('show');
-    if (action && action.type === 'draw') { action = null; current = null; }
+    if (action && (action.type === 'draw' || action.type === 'lasso')) { action = null; current = null; }
+    pixelSel = null;
     selected.clear(); draw();
   }
 });
 
 function duplicate() {
-  const sel = selItems(); if (!sel.length) return;
-  snapshot(); selected.clear();
+  if (!selected.size && !pixelSel) return;
+  const pre = preEdit(), sel = selItems(); if (!sel.length) return;
+  pushUndo(pre); selected.clear();
   for (const o of sel) { const it = clone(o); it.id = uid(); translate(it, 20, 20); items.push(it); selected.add(it.id); }
   saveLocal(); draw();
 }
 
 // ---------- clipboard ----------
 document.addEventListener('copy', e => {
-  if (editing || !selected.size) return;
+  if (editing || (!selected.size && !pixelSel)) return;
+  if (pixelSel) pushUndo(liftPixels());
   e.clipboardData.setData('text/plain', 'PIZARRA:' + JSON.stringify(selItems())); e.preventDefault();
 });
 document.addEventListener('cut', e => {
-  if (editing || !selected.size) return;
+  if (editing || (!selected.size && !pixelSel)) return;
+  const pre = preEdit();
   e.clipboardData.setData('text/plain', 'PIZARRA:' + JSON.stringify(selItems())); e.preventDefault();
-  snapshot(); items = items.filter(i => !selected.has(i.id)); selected.clear(); saveLocal(); draw();
+  pushUndo(pre); items = items.filter(i => !selected.has(i.id)); selected.clear(); saveLocal(); draw();
 });
 document.addEventListener('paste', e => {
   if (editing) return;
+  pixelSel = null;
   const dt = e.clipboardData;
   for (const item of dt.items) {
     if (item.type.startsWith('image/')) { e.preventDefault(); readImage(item.getAsFile()); return; }
@@ -783,7 +1097,7 @@ function addImage(src) {
     const at = mouse.in ? toWorld(mouse.x, mouse.y) : toWorld(W / 2, H / 2);
     const it = { id: uid(), type: 'image', src, x: at.x - w / 2, y: at.y - h / 2, w, h };
     imgCache.set(it.id, img);
-    snapshot(); items.push(it);
+    pixelSel = null; snapshot(); items.push(it);
     setTool('select'); selected = new Set([it.id]);
     saveLocal(); draw();
   };
@@ -826,7 +1140,7 @@ async function saveFile() {
 function loadData(text) {
   let d; try { d = JSON.parse(text); } catch (e) { toast('No es un archivo de pizarra válido'); return false; }
   if (!d || !Array.isArray(d.items)) { toast('No es un archivo de pizarra válido'); return false; }
-  snapshot(); items = d.items; selected.clear(); imgCache.clear();
+  snapshot(); items = d.items; selected.clear(); pixelSel = null; imgCache.clear();
   if (d.view) view = d.view;
   zoomAt(0, 0, 1); saveLocal(); draw(); return true;
 }
