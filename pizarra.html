@@ -122,6 +122,7 @@
       <tr><td><kbd>V</kbd> <kbd>P</kbd>/<kbd>B</kbd> <kbd>E</kbd></td><td>Seleccionar · Pincel · Borrador</td></tr>
       <tr><td><kbd>I</kbd> <kbd>A</kbd> <kbd>R</kbd> <kbd>O</kbd> <kbd>T</kbd></td><td>Línea · Flecha · Rectángulo · Elipse · Texto</td></tr>
       <tr><td><kbd>L</kbd> · <kbd>Shift+L</kbd></td><td>Lazo · cambiar entre lazo y varita mágica (selecciona por color)</td></tr>
+      <tr><td><kbd>Shift</kbd> / <kbd>Alt</kbd> + lazo o varita</td><td>Sumar a la selección / restarle (los dos juntos: intersección)</td></tr>
       <tr><td><kbd>K</kbd></td><td>Cuentagotas (clic para tomar el color)</td></tr>
       <tr><td><kbd>Shift</kbd> + forma</td><td>Cuadrado / círculo / ángulos de 45°</td></tr>
       <tr><td><kbd>1</kbd>…<kbd>7</kbd></td><td>Colores</td></tr>
@@ -403,12 +404,7 @@ function render() {
   }
   if (pixelSel) {
     ctx.save(); ctx.globalAlpha = 0.22; pixelSel.fill(ctx); ctx.restore();
-    if (pixelSel.kind === 'poly') {
-      const q = pixelSel.pts;
-      ctx.lineWidth = 1.5 * px; ctx.strokeStyle = '#4c8bf5'; ctx.setLineDash([5 * px, 4 * px]);
-      ctx.beginPath(); ctx.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) ctx.lineTo(q[i], q[i + 1]); ctx.closePath(); ctx.stroke();
-      ctx.setLineDash([]);
-    }
+    pixelSel.outline(ctx, px);
   }
   if (action && action.type === 'lasso') {
     const q = action.pts;
@@ -428,6 +424,15 @@ function render() {
     ctx.fillStyle = 'rgba(0,0,0,.04)'; ctx.fill(); ctx.strokeStyle = '#888'; ctx.lineWidth = 1; ctx.stroke();
   } else if (tool === 'eyedropper' && mouse.in && !action) {
     drawEyedropper();
+  } else if ((tool === 'lasso' || tool === 'wand') && mouse.in) {
+    const m = action ? (action.type === 'lasso' ? action.mode : null) : selMode(mods);
+    if (m) {
+      const label = { add: '+', sub: '−', and: '×' }[m], lx = mouse.x + 14, ly = mouse.y + 16;
+      ctx.font = `bold 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1e66f5'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(lx, ly, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e66f5'; ctx.fillText(label, lx, ly + 0.5); ctx.textAlign = 'start';
+    }
   } else if (mouse.in && performance.now() < sizePreviewUntil) { // brush size preview after Alt+wheel
     ctx.beginPath(); ctx.arc(mouse.x, mouse.y, Math.max(size * view.s / 2, 1), 0, Math.PI * 2);
     ctx.fillStyle = color; ctx.globalAlpha = 0.5; ctx.fill(); ctx.globalAlpha = 1;
@@ -437,8 +442,14 @@ function render() {
 const eraserR = () => 6 + size * 1.5;
 let sizePreviewUntil = 0;
 // stop a lone Alt press from focusing the browser menu
-window.addEventListener('keyup', e => { if (e.key === 'Alt') e.preventDefault(); });
-window.addEventListener('keydown', e => { if (e.key === 'Alt') e.preventDefault(); });
+window.addEventListener('keyup', e => { if (e.key === 'Alt') e.preventDefault(); trackMods(e); });
+window.addEventListener('keydown', e => { if (e.key === 'Alt') e.preventDefault(); trackMods(e); });
+window.addEventListener('blur', () => trackMods({ shiftKey: false, altKey: false }));
+function trackMods(e) { // remembers Shift / Alt to show +, − or × next to the lasso / wand cursor
+  if (mods.shiftKey === e.shiftKey && mods.altKey === e.altKey) return;
+  mods.shiftKey = e.shiftKey; mods.altKey = e.altKey;
+  if (tool === 'lasso' || tool === 'wand') { if (mouse.in && !action) hoverCursor(toWorld(mouse.x, mouse.y)); draw(); }
+}
 
 // ---------- history & storage ----------
 function pushUndo(str) { undoStack.push(str); if (undoStack.length > 100) undoStack.shift(); redoStack = []; }
@@ -483,16 +494,21 @@ cv.addEventListener('pointerdown', e => {
       startEdit(t, p); break;
     }
     case 'lasso': case 'wand': {
-      const h = topHit(p);
-      if (pixelSel && pixelSel.inside(p.x, p.y)) { // drag the selected pixels
+      const h = topHit(p), mode = selMode(e);
+      if (!mode && pixelSel && pixelSel.inside(p.x, p.y)) { // drag the selected pixels
         const before = JSON.stringify(items); liftPixels();
         action = { type: 'move', before, last: p, moved: false, lifted: true };
-      } else if (!pixelSel && h && selected.has(h.id)) {
+      } else if (!mode && !pixelSel && h && selected.has(h.id)) {
         action = { type: 'move', before: JSON.stringify(items), last: p, moved: false };
       } else {
-        pixelSel = null; selected.clear();
-        if (tool === 'lasso') action = { type: 'lasso', pts: [p.x, p.y] };
-        else runWand(e.clientX, e.clientY);
+        // Shift adds to / Alt subtracts from / Shift+Alt intersects with the current selection.
+        // Adding also keeps objects that are already selected (e.g. a piece you just moved).
+        const base = mode ? pixelSel : null;
+        const keep = mode ? (pixelSel ? pixelSel.keep : (mode === 'add' && selected.size ? new Set(selected) : null)) : null;
+        if (mode && !base && mode !== 'add') break; // nothing to subtract from / intersect with
+        if (!mode) { pixelSel = null; selected.clear(); }
+        if (tool === 'lasso') action = { type: 'lasso', pts: [p.x, p.y], base, mode, keep };
+        else applyRegion(wandRegion(e.clientX, e.clientY), base, mode, keep);
       }
       break;
     }
@@ -523,6 +539,7 @@ cv.addEventListener('pointerdown', e => {
 
 cv.addEventListener('pointermove', e => {
   mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true;
+  trackMods(e);
   const p = toWorld(e.clientX, e.clientY);
   if (!action) {
     hoverCursor(p);
@@ -597,7 +614,9 @@ function endAction() {
       break;
     case 'move': if (a.moved || a.lifted) pushUndo(a.before); break;
     case 'lasso': {
-      if (a.pts.length >= 6) { const R = polyRegion(a.pts); if (R.box.w * view.s > 3 || R.box.h * view.s > 3) pixelSel = R; }
+      let R = null;
+      if (a.pts.length >= 6) { R = polyRegion(a.pts); if (R.box.w * view.s <= 3 && R.box.h * view.s <= 3) R = null; }
+      applyRegion(R, a.base, a.mode, a.keep);
       break;
     }
     case 'scale': pushUndo(a.before); break;
@@ -703,30 +722,74 @@ const WAND_TOL = 40;
 function polyRegion(pts) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
+  const path = c => { c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); };
   return {
     kind: 'poly', pts, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 },
-    inside(x, y) {
-      let c = false;
+    inside(x, y) { // non-zero winding, same rule the canvas uses to fill it (loops drawn twice stay selected)
+      let wn = 0;
       for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
-        const xi = pts[i], yi = pts[i + 1], xj = pts[j], yj = pts[j + 1];
-        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+        const xa = pts[j], ya = pts[j + 1], xb = pts[i], yb = pts[i + 1];
+        const side = (xb - xa) * (y - ya) - (x - xa) * (yb - ya);
+        if (ya <= y) { if (yb > y && side > 0) wn++; }
+        else if (yb <= y && side < 0) wn--;
       }
-      return c;
+      return wn !== 0;
     },
-    fill(c) { c.fillStyle = '#4c8bf5'; c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); c.fill(); },
+    fill(c) { c.fillStyle = '#4c8bf5'; path(c); c.fill(); },
+    outline(c, px) {
+      c.lineWidth = 1.5 * px; c.strokeStyle = '#fff'; path(c); c.stroke();
+      c.strokeStyle = '#1e66f5'; c.setLineDash([5 * px, 4 * px]); c.stroke(); c.setLineDash([]);
+    },
   };
 }
-function maskRegion(mc, bits, mw, mh, wx, wy, ws) {
+// bitmap region: bits[j * mw + i] = 1 inside; one mask pixel = ws world units, top-left at (wx, wy)
+function maskRegion(mc, bits, mw, mh, wx, wy, ws, insideFn) {
+  const ec = document.createElement('canvas'); ec.width = mw; ec.height = mh;
+  const ex = ec.getContext('2d'), id = ex.createImageData(mw, mh);
+  for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
+    const n = j * mw + i;
+    if (!bits[n]) continue;
+    if (i && j && i < mw - 1 && j < mh - 1 && bits[n - 1] && bits[n + 1] && bits[n - mw] && bits[n + mw]) continue;
+    const o = n * 4, dark = ((i + j) >> 2) & 1; // dashed-looking edge
+    id.data[o] = dark ? 30 : 255; id.data[o + 1] = dark ? 102 : 255; id.data[o + 2] = dark ? 245 : 255; id.data[o + 3] = 255;
+  }
+  ex.putImageData(id, 0, 0);
   return {
     kind: 'mask', box: { x: wx, y: wy, w: mw * ws, h: mh * ws },
-    inside(x, y) { const i = Math.floor((x - wx) / ws), j = Math.floor((y - wy) / ws); return i >= 0 && j >= 0 && i < mw && j < mh && bits[j * mw + i] === 1; },
+    inside: insideFn || ((x, y) => { const i = Math.floor((x - wx) / ws), j = Math.floor((y - wy) / ws); return i >= 0 && j >= 0 && i < mw && j < mh && bits[j * mw + i] === 1; }),
     fill(c) { c.drawImage(mc, wx, wy, mw * ws, mh * ws); },
+    outline(c) { c.save(); c.imageSmoothingEnabled = false; c.drawImage(ec, wx, wy, mw * ws, mh * ws); c.restore(); },
   };
 }
-function runWand(sx, sy) {
+// Photoshop-style combination: add (Shift), sub (Alt), and (Shift+Alt). Returns null if nothing is left.
+function combineRegions(a, b, mode) {
+  const A = a.box, B = b.box;
+  let x0, y0, x1, y1;
+  if (mode === 'add') { x0 = Math.min(A.x, B.x); y0 = Math.min(A.y, B.y); x1 = Math.max(A.x + A.w, B.x + B.w); y1 = Math.max(A.y + A.h, B.y + B.h); }
+  else if (mode === 'sub') { x0 = A.x; y0 = A.y; x1 = A.x + A.w; y1 = A.y + A.h; }
+  else { x0 = Math.max(A.x, B.x); y0 = Math.max(A.y, B.y); x1 = Math.min(A.x + A.w, B.x + B.w); y1 = Math.min(A.y + A.h, B.y + B.h); }
+  if (x1 <= x0 || y1 <= y0) return mode === 'add' ? a : null;
+  const k = Math.min(view.s, 4096 / Math.max(x1 - x0, y1 - y0));
+  const mw = Math.max(1, Math.ceil((x1 - x0) * k)), mh = Math.max(1, Math.ceil((y1 - y0) * k));
+  const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
+  const x = mc.getContext('2d', { willReadFrequently: true });
+  x.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+  a.fill(x);
+  x.globalCompositeOperation = mode === 'add' ? 'source-over' : mode === 'sub' ? 'destination-out' : 'destination-in';
+  b.fill(x);
+  const d = x.getImageData(0, 0, mw, mh).data, bits = new Uint8Array(mw * mh);
+  let any = false;
+  for (let n = 0; n < bits.length; n++) if (d[n * 4 + 3] > 127) { bits[n] = 1; any = true; }
+  if (!any) return null;
+  const inside = mode === 'add' ? (px, py) => a.inside(px, py) || b.inside(px, py)
+    : mode === 'sub' ? (px, py) => a.inside(px, py) && !b.inside(px, py)
+    : (px, py) => a.inside(px, py) && b.inside(px, py);
+  return maskRegion(mc, bits, mw, mh, x0, y0, 1 / k, inside);
+}
+function wandRegion(sx, sy) {
   const w = Math.max(1, Math.round(W)), h = Math.max(1, Math.round(H));
   const px = Math.floor(sx), py = Math.floor(sy);
-  if (px < 0 || py < 0 || px >= w || py >= h) return;
+  if (px < 0 || py < 0 || px >= w || py >= h) return null;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true });
   x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
@@ -756,8 +819,16 @@ function runWand(sx, sy) {
     id.data[o] = 76; id.data[o + 1] = 139; id.data[o + 2] = 245; id.data[o + 3] = 255;
   }
   mx.putImageData(id, 0, 0);
-  pixelSel = maskRegion(mc, b2, mw, mh, (x0 - view.x) / view.s, (y0 - view.y) / view.s, 1 / view.s);
+  return maskRegion(mc, b2, mw, mh, (x0 - view.x) / view.s, (y0 - view.y) / view.s, 1 / view.s);
 }
+// sets the pixel selection to `R` combined with `base` (if a modifier was held)
+function applyRegion(R, base, mode, keep) {
+  pixelSel = base && R ? combineRegions(base, R, mode) : (base && !R ? base : R);
+  if (pixelSel && keep) pixelSel.keep = keep;
+}
+// which modifier combination is held: Shift = add, Alt = subtract, both = intersect
+const selMode = e => e.shiftKey && e.altKey ? 'and' : e.shiftKey ? 'add' : e.altKey ? 'sub' : null;
+const mods = { shiftKey: false, altKey: false };
 function hasInk(c) {
   const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
   for (let i = 3; i < d.length; i += 4) if (d[i] > 20) return true;
@@ -829,6 +900,7 @@ function liftPixels() {
       else for (const p of parts) { out.push(...p.out); for (const s of p.inn) { out.push(s); sel.add(s.id); } }
     }
   }
+  if (R.keep) for (const id of R.keep) if (out.some(it => it.id === id)) sel.add(id);
   items = out; selected = sel; saveLocal(); draw();
   return pre;
 }
@@ -872,7 +944,7 @@ function updateCursor() {
 function hoverCursor(p) {
   if (tool === 'lasso' || tool === 'wand') {
     const h = topHit(p);
-    cv.style.cursor = (pixelSel ? pixelSel.inside(p.x, p.y) : h && selected.has(h.id)) ? 'move' : 'crosshair';
+    cv.style.cursor = !selMode(mods) && (pixelSel ? pixelSel.inside(p.x, p.y) : h && selected.has(h.id)) ? 'move' : 'crosshair';
     return;
   }
   if (tool !== 'select') return;
